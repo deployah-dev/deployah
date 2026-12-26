@@ -384,7 +384,7 @@ Field-level detail lives in `docs/`:
 | Guide | What is in it |
 |---|---|
 | [Spec reference](docs/spec-reference.md) | Every `deployah.yaml` field, value rules, resource presets, and full examples. |
-| [Platform file](docs/platform.md) | Contexts, domains, TLS modes, storage classes, and profiles. |
+| [Platform file](docs/platform.md) | Contexts, domains, TLS modes, storage classes, profiles, and service mesh sidecar injection. |
 | [Workloads](docs/workloads.md) | Stateful components and volumes, workers, health checks, metrics. |
 | [Tasks](docs/tasks.md) | Migrations, smoke checks, scheduled CronJobs, `deployah run`, and fanout. |
 | [Configuration](docs/configuration.md) | Environment selection, variables, `.env` files, precedence rules. |

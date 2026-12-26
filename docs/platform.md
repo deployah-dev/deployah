@@ -185,8 +185,8 @@ environments:
 |---|---|---|
 | `nodeSelector` | map of string | Kubernetes nodeSelector labels. |
 | `tolerations` | list | Kubernetes tolerations (`key`, `operator`, `value`, `effect`). |
-| `podLabels` | map of string | Extra labels on pods. |
-| `podAnnotations` | map of string | Extra annotations on pods. |
+| `podLabels` | map of string | Extra labels on pods. See [Service mesh sidecar injection](#service-mesh-sidecar-injection). |
+| `podAnnotations` | map of string | Extra annotations on pods. See [Service mesh sidecar injection](#service-mesh-sidecar-injection). |
 | `securityContext` | object | Pod-level SecurityContext (passed through to the chart). |
 | `containerSecurityContext` | object | Container SecurityContext applied to all containers. |
 | `storageClass` | string | Logical key from the target environment's `storageClasses` map. |
@@ -227,6 +227,47 @@ right** (after prepending `default` when that profile exists):
 
 `deployah resolve` and `deployah plan` show the merged profile for each
 component (names and key fields such as `nodeSelector`).
+
+### Service mesh sidecar injection
+
+Clusters that run Istio or Linkerd can enable sidecar injection through
+profile `podAnnotations` or `podLabels`. Deployah passes both fields to
+generated pods; there is no mesh-specific field yet (see
+[#23](https://github.com/deployah-dev/deployah/issues/23)).
+
+```yaml
+# deployah.platform.yaml
+profiles:
+  meshed:
+    podAnnotations:
+      sidecar.istio.io/inject: "true"
+    # Linkerd: linkerd.io/inject: enabled
+```
+
+```yaml
+# deployah.yaml
+components:
+  api:
+    profiles: [meshed]
+```
+
+Use the annotation your mesh expects:
+
+| Mesh | Annotation | Value |
+|---|---|---|
+| Istio | `sidecar.istio.io/inject` | `"true"` |
+| Linkerd | `linkerd.io/inject` | `enabled` |
+
+Use `podLabels` the same way when your injector selects pods by label. Both
+fields reach component and task pods and merge left to right across profiles
+(see [Merge rules](#merge-rules)).
+
+Deployah does not install the mesh. The control plane and injector must
+already be running in the cluster. Traffic policy (retries, timeouts, authz)
+belongs in [extras](custom-manifests-and-crds.md) until
+[#24](https://github.com/deployah-dev/deployah/issues/24). Structured overlays
+of rendered objects are tracked in
+[#31](https://github.com/deployah-dev/deployah/issues/31).
 
 ## Where the platform file comes from
 
